@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>消火栓巡检系统</title>
+    <style>
+        :root {
+            --primary: #d93025;
+            --primary-dark: #b71c1c;
+            --primary-light: #ffebee;
+            --success: #2e7d32;
+            --warning: #ef6c00;
+            --bg: #f5f5f5;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --text-secondary: #666;
+            --border: #e0e0e0;
+            --radius: 14px;
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            --nav-height: 64px;
+            --header-height: 50px;
+            --safe-bottom: env(safe-area-inset-bottom, 16px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #e8e8e8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* 手机外壳模拟 */
+        .phone-frame {
+            width: 420px;
+            max-width: 100vw;
+            height: 92vh;
+            max-height: 880px;
+            background: #1a1a1a;
+            border-radius: 28px;
+            padding: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 2px #333;
+            position: relative;
+        }
+        @media (max-width: 440px) {
+            .phone-frame {
+                width: 100%;
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
+                background: transparent;
+            }
+            .phone-screen {
+                border-radius: 0 !important;
+            }
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            border-radius: 22px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ========== 登录页面 ========== */
+        .login-page {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 28px;
+            background: linear-gradient(180deg, #fff 0%, #fafafa 100%);
+        }
+        .login-page .logo {
+            width: 72px;
+            height: 72px;
+            background: var(--primary);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            color: #fff;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(217, 48, 37, 0.35);
+        }
+        .login-page h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+        .login-page .subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 36px;
+        }
+        .login-page .input-group {
+            width: 100%;
+            margin-bottom: 18px;
+        }
+        .login-page .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+        .login-page .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 15px;
+            background: #fafafa;
+            transition: all 0.2s;
+            outline: none;
+            color: #333;
+        }
+        .login-page .input-group input:focus {
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(217, 48, 37, 0.06);
+        }
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(217, 48, 37, 0.3);
+        }
+        .login-btn:active {
+            transform: scale(0.97);
+            background: var(--primary-dark);
+        }
+        .login-hint {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* ========== 主界面 ========== */
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg);
+        }
+        .header-bar {
+            height: var(--header-height);
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .header-bar .title {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 0.5px;
+        }
+        .header-bar .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #555;
+            background: #f5f5f5;
+            padding: 7px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        .header-bar .user-badge .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .page-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 14px 14px 20px;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            height: var(--nav-height);
+            background: #fff;
+            display: flex;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+            padding-bottom: var(--safe-bottom);
+            z-index: 10;
+        }
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: #999;
+            cursor: pointer;
+            transition: all 0.15s;
+            gap: 4px;
+            position: relative;
+        }
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .nav-item .nav-icon {
+            font-size: 22px;
+            line-height: 1;
+        }
+        .nav-item .badge {
+            position: absolute;
+            top: 4px;
+            right: calc(50% - 26px);
+            background: var(--primary);
+            color: #fff;
+            font-size: 10px;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            padding: 0 5px;
+        }
+
+        /* ========== 卡片样式 ========== */
+        .stat-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .stat-card {
+            flex: 1;
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 16px 14px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .stat-card:active {
+            transform: scale(0.96);
+        }
+        .stat-card.danger {
+            border-left-color: var(--primary);
+        }
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+        .stat-card .stat-num {
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+        .stat-card.danger .stat-num {
+            color: var(--primary);
+        }
+        .stat-card.warning .stat-num {
+            color: var(--warning);
+        }
+        .stat-card.success .stat-num {
+            color: var(--success);
+        }
+        .stat-card .stat-label {
+            font-size: 11px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #444;
+            margin: 16px 0 10px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .hydrant-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            border-left: 4px solid #e0e0e0;
+        }
+        .hydrant-card:active {
+            transform: scale(0.98);
+        }
+        .hydrant-card.urgent {
+            border-left-color: var(--primary);
+            animation: pulse-border 2s infinite;
+        }
+        .hydrant-card.done {
+            border-left-color: var(--success);
+            opacity: 0.75;
+        }
+        @keyframes pulse-border {
+            0%,
+            100% {
+                border-left-color: var(--primary);
+            }
+            50% {
+                border-left-color: #ff6b6b;
+            }
+        }
+        .hydrant-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .hydrant-card .hydrant-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #222;
+        }
+        .hydrant-card .hydrant-id {
+            font-size: 11px;
+            color: #999;
+            font-weight: 500;
+        }
+        .hydrant-card .hydrant-location {
+            font-size: 12px;
+            color: #777;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .hydrant-card .cycle-tag {
+            display: inline-block;
+            font-size: 10px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .cycle-tag.daily {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .cycle-tag.weekly {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .cycle-tag.monthly {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+        .hydrant-card .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #999;
+        }
+        .hydrant-card .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 4px;
+        }
+        .status-dot.pending {
+            background: #ef6c00;
+            animation: blink 1.2s infinite;
+        }
+        .status-dot.done {
+            background: #4caf50;
+        }
+        .status-dot.overdue {
+            background: #d93025;
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #bbb;
+        }
+        .empty-state .empty-icon {
+            font-size: 56px;
+            margin-bottom: 10px;
+        }
+
+        /* ========== 巡检弹窗/页面 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 100;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            animation: fadeIn 0.2s;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal-sheet {
+            background: #fff;
+            border-radius: 20px 20px 0 0;
+            width: 100%;
+            max-width: 420px;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 20px 18px 30px;
+            animation: slideUp 0.25s ease-out;
+            box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.2);
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: #ddd;
+            border-radius: 2px;
+            margin: 0 auto 16px;
+        }
+        .modal-sheet h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #222;
+        }
+        .modal-sheet .modal-subtitle {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 18px;
+        }
+
+        .photo-area {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .photo-box {
+            width: 90px;
+            height: 90px;
+            border-radius: 12px;
+            border: 2px dashed #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 28px;
+            color: #ccc;
+            flex-shrink: 0;
+            background: #fafafa;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .photo-box:active {
+            border-color: var(--primary);
+            background: #fff5f5;
+        }
+        .photo-box.has-photo {
+            border-style: solid;
+            border-color: #4caf50;
+        }
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .photo-box .delete-photo {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 22px;
+            height: 22px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            border-radius: 50%;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 2;
+        }
+        .photo-label {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .btn {
+            flex: 1;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(217, 48, 37, 0.3);
+        }
+        .btn-outline {
+            background: #fff;
+            color: #555;
+            border: 2px solid #ddd;
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(46, 125, 50, 0.3);
+        }
+        .btn-full {
+            width: 100%;
+            flex: none;
+        }
+
+        .fault-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 12px 0;
+            padding: 12px 14px;
+            background: #fffbfb;
+            border-radius: 10px;
+            border: 1px solid #fdd;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .fault-toggle input {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+        .fault-detail {
+            background: #fff5f5;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 8px;
+            border: 1px solid #ffe0e0;
+        }
+        .fault-detail textarea {
+            width: 100%;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 70px;
+            font-family: inherit;
+            background: #fff;
+            outline: none;
+        }
+        .fault-detail textarea:focus {
+            border-color: var(--primary);
+        }
+
+        /* 历史记录 */
+        .record-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            border-left: 3px solid #e0e0e0;
+        }
+        .record-card.fault-record {
+            border-left-color: var(--primary);
+            background: #fffafa;
+        }
+        .record-card .record-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+        .record-card .record-body {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+        .record-card .record-photos {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .record-card .record-photos img {
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid #eee;
+        }
+        .tag-fault {
+            display: inline-block;
+            background: #ffebee;
+            color: #c62828;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .tag-ok {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        /* 全部消火栓 - 周期分组 */
+        .cycle-group {
+            margin-bottom: 16px;
+        }
+        .cycle-group-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #555;
+            padding: 8px 12px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        /* 我的页面 */
+        .profile-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 14px;
+        }
+        .profile-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0 auto 12px;
+        }
+        .profile-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #222;
+        }
+        .profile-role {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+        .menu-item {
+            background: #fff;
+            padding: 15px 16px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+            transition: all 0.2s;
+        }
+        .menu-item:active {
+            background: #f9f9f9;
+        }
+        .menu-item .menu-icon {
+            font-size: 20px;
+            width: 32px;
+            text-align: center;
+        }
+        .menu-item.logout {
+            color: #d93025;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        /* toast */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(0, 0, 0, 0.82);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            z-index: 200;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.25s;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-frame">
+        <div class="phone-screen" id="appRoot">
+            <!-- 动态渲染 -->
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 隐藏的文件输入 -->
+    <input type="file" accept="image/*" capture="environment" id="hiddenCameraInput" style="display:none"
+    multiple>
+
+    <script>
+        (function() {
+            // ==================== 数据管理 ====================
+            const STORAGE_KEY = 'hydrant_inspection_data';
+            const TODAY = '2026-05-23'; // 模拟今天日期
+            // 实际使用时可改为: const TODAY = new Date().toISOString().split('T')[0];
+
+            function getToday() {
+                // 生产环境使用实际日期:
+                // return new Date().toISOString().split('T')[0];
+                return TODAY;
+            }
+
+            function parseDate(str) {
+                const [y, m, d] = str.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+
+            function addDays(dateStr, days) {
+                const d = parseDate(dateStr);
+                d.setDate(d.getDate() + days);
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            }
+
+            function daysBetween(d1, d2) {
+                const a = parseDate(d1);
+                const b = parseDate(d2);
+                return Math.floor((b - a) / (1000 * 60 * 60 * 24));
+            }
+
+            // 预设消火栓数据
+            const DEFAULT_HYDRANTS = [
+                { id: 'XF-001', name: '1号消火栓', location: '东门入口处', cycle: 1, cycleLabel: '每天',
+                    lastInspection: '2026-05-22', nextInspection: '2026-05-23', status: 'pending' },
+                { id: 'XF-002', name: '2号消火栓', location: '西门入口处', cycle: 1, cycleLabel: '每天',
+                    lastInspection: '2026-05-22', nextInspection: '2026-05-23', status: 'pending' },
+                { id: 'XF-003', name: '3号消火栓', location: '办公楼1层大厅', cycle: 7, cycleLabel: '每周',
+                    lastInspection: '2026-05-16', nextInspection: '2026-05-23', status: 'pending' },
+                { id: 'XF-004', name: '4号消火栓', location: '办公楼2层走廊', cycle: 7, cycleLabel: '每周',
+                    lastInspection: '2026-05-20', nextInspection: '2026-05-27', status: 'pending' },
+                { id: 'XF-005', name: '5号消火栓', location: '车间A区东侧', cycle: 1, cycleLabel: '每天',
+                    lastInspection: '2026-05-21', nextInspection: '2026-05-22', status: 'overdue' },
+                { id: 'XF-006', name: '6号消火栓', location: '车间B区北侧', cycle: 30, cycleLabel: '每月',
+                    lastInspection: '2026-04-23', nextInspection: '2026-05-23', status: 'pending' },
+                { id: 'XF-007', name: '7号消火栓', location: '仓库北侧墙边', cycle: 30, cycleLabel: '每月',
+                    lastInspection: '2026-05-10', nextInspection: '2026-06-09', status: 'pending' },
+                { id: 'XF-008', name: '8号消火栓', location: '食堂南侧通道', cycle: 7, cycleLabel: '每周',
+                    lastInspection: '2026-05-19', nextInspection: '2026-05-26', status: 'pending' },
+                { id: 'XF-009', name: '9号消火栓', location: '停车场东侧', cycle: 1, cycleLabel: '每天',
+                    lastInspection: '2026-05-22', nextInspection: '2026-05-23', status: 'pending' },
+                { id: 'XF-010', name: '10号消火栓', location: '绿化带旁消防通道', cycle: 30, cycleLabel: '每月',
+                    lastInspection: '2026-05-01', nextInspection: '2026-05-31', status: 'pending' },
+            ];
+
+            // 默认巡检记录（一些历史记录用于展示）
+            const DEFAULT_RECORDS = [
+                { id: 'R001', hydrantId: 'XF-001', inspector: '张工', date: '2026-05-22', status: 'normal',
+                    photos: [], faultDesc: '', faultPhotos: [] },
+                { id: 'R002', hydrantId: 'XF-002', inspector: '张工', date: '2026-05-22', status: 'normal',
+                    photos: [], faultDesc: '', faultPhotos: [] },
+                { id: 'R003', hydrantId: 'XF-005', inspector: '李工', date: '2026-05-21', status: 'fault',
+                    photos: [], faultDesc: '水压不足，阀门有轻微渗漏', faultPhotos: [] },
+                { id: 'R004', hydrantId: 'XF-003', inspector: '张工', date: '2026-05-16', status: 'normal',
+                    photos: [], faultDesc: '', faultPhotos: [] },
+            ];
+
+            function loadData() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const data = JSON.parse(raw);
+                        // 合并默认数据确保完整性
+                        if (data.hydrants && data.hydrants.length >= DEFAULT_HYDRANTS.length) {
+                            return data;
+                        }
+                    }
+                } catch (e) { /* ignore */ }
+                return { hydrants: JSON.parse(JSON.stringify(DEFAULT_HYDRANTS)), records: JSON.parse(JSON.stringify(
+                        DEFAULT_RECORDS)) };
+            }
+
+            function saveData(data) {
+                try {
+                    // 存储时压缩图片数据（仅保留缩略图引用）
+                    const toSave = {
+                        hydrants: data.hydrants,
+                        records: data.records.map(r => ({
+                            ...r,
+                            photos: r.photos ? r.photos.slice(0, 2) : [], // 最多保留2张
+                            faultPhotos: r.faultPhotos ? r.faultPhotos.slice(0, 2) : [],
+                        })),
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+                } catch (e) {
+                    showToast('存储空间不足，请清理旧数据');
+                }
+            }
+
+            let appData = loadData();
+            let currentUser = null;
+            let currentTab = 'today';
+            let currentPhotoTarget = null; // 'inspection' | 'fault'
+            let tempPhotos = []; // 当前巡检中的普通照片(base64)
+            let tempFaultPhotos = []; // 当前巡检中的故障照片(base64)
+            let inspectingHydrantId = null;
+            let hasFault = false;
+
+            function getTodayTasks() {
+                const today = getToday();
+                return appData.hydrants.filter(h => {
+                    // nextInspection <= today 的需要巡检
+                    return h.nextInspection <= today && h.status !== 'completed-today';
+                });
+            }
+
+            function getCompletedToday() {
+                const today = getToday();
+                return appData.records.filter(r => r.date === today);
+            }
+
+            function getHydrantById(id) {
+                return appData.hydrants.find(h => h.id === id);
+            }
+
+            function getRecordsByHydrant(hydrantId) {
+                return appData.records.filter(r => r.hydrantId === hydrantId).sort((a, b) => b.date.localeCompare(a
+                    .date));
+            }
+
+            function getAllRecords() {
+                return [...appData.records].sort((a, b) => b.date.localeCompare(a.date));
+            }
+
+            // ==================== 渲染引擎 ====================
+            const appRoot = document.getElementById('appRoot');
+            const toastEl = document.getElementById('toast');
+            let toastTimer = null;
+
+            function showToast(msg) {
+                if (toastTimer) clearTimeout(toastTimer);
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.remove('show');
+                }, 1800);
+            }
+
+            function render() {
+                if (!currentUser) {
+                    renderLogin();
+                } else {
+                    renderMain();
+                }
+            }
+
+            // ==================== 登录页面 ====================
+            function renderLogin() {
+                appRoot.innerHTML = `
+                <div class="login-page">
+                    <div class="logo">🧯</div>
+                    <h1>消火栓巡检系统</h1>
+                    <p class="subtitle">按周期巡视 · 拍照记录 · 避免漏检</p>
+                    <div class="input-group">
+                        <label>👤 巡检人姓名</label>
+                        <input type="text" id="loginName" placeholder="请输入您的姓名" autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label>🔑 工号/密码</label>
+                        <input type="password" id="loginPass" placeholder="请输入工号或密码" autocomplete="off">
+                    </div>
+                    <button class="login-btn" onclick="doLogin()">登 录 系 统</button>
+                    <p class="login-hint">💡 演示系统，输入任意姓名即可登录<br>预设账号：张工 / 李工 / 王工</p>
+                </div>
+            `;
+            }
+
+            window.doLogin = function() {
+                const name = document.getElementById('loginName').value.trim();
+                const pass = document.getElementById('loginPass').value.trim();
+                if (!name) {
+                    showToast('请输入巡检人姓名');
+                    return;
+                }
+                if (!pass) {
+                    showToast('请输入工号或密码');
+                    return;
+                }
+                currentUser = { name, pass, loginTime: new Date().toISOString() };
+                showToast(`✅ 欢迎，${name}！`);
+                render();
+            };
+
+            // ==================== 主界面 ====================
+            function renderMain() {
+                const todayTasks = getTodayTasks();
+                const completedToday = getCompletedToday();
+                const faultRecords = appData.records.filter(r => r.status === 'fault');
+                const pendingCount = todayTasks.length;
+
+                appRoot.innerHTML = `
+                <div class="main-container">
+                    <div class="header-bar">
+                        <span class="title">🧯 消火栓巡检</span>
+                        <span class="user-badge" onclick="switchTab('profile')">
+                            <span class="avatar">${currentUser.name.charAt(0)}</span>
+                            ${currentUser.name}
+                        </span>
+                    </div>
+                    <div class="page-content" id="pageContent">
+                        ${renderTabContent()}
+                    </div>
+                    <div class="bottom-nav">
+                        <div class="nav-item ${currentTab==='today'?'active':''}" onclick="switchTab('today')">
+                            <span class="nav-icon">📋</span>
+                            <span>今日任务</span>
+                            ${pendingCount > 0 ? `<span class="badge">${pendingCount}</span>` : ''}
+                        </div>
+                        <div class="nav-item ${currentTab==='all'?'active':''}" onclick="switchTab('all')">
+                            <span class="nav-icon">🧯</span>
+                            <span>全部消火栓</span>
+                        </div>
+                        <div class="nav-item ${currentTab==='history'?'active':''}" onclick="switchTab('history')">
+                            <span class="nav-icon">📝</span>
+                            <span>历史记录</span>
+                        </div>
+                        <div class="nav-item ${currentTab==='profile'?'active':''}" onclick="switchTab('profile')">
+                            <span class="nav-icon">👤</span>
+                            <span>我的</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }
+
+            function renderTabContent() {
+                switch (currentTab) {
+                    case 'today':
+                        return renderTodayTab();
+                    case 'all':
+                        return renderAllHydrantsTab();
+                    case 'history':
+                        return renderHistoryTab();
+                    case 'profile':
+                        return renderProfileTab();
+                    default:
+                        return renderTodayTab();
+                }
+            }
+
+            function switchTab(tab) {
+                currentTab = tab;
+                // 关闭可能打开的弹窗
+                closeModal();
+                renderMain();
+                // 滚动到顶部
+                const content = document.getElementById('pageContent');
+                if (content) content.scrollTop = 0;
+            }
+            window.switchTab = switchTab;
+
+            // ==================== 今日任务Tab ====================
+            function renderTodayTab() {
+                const today = getToday();
+                const todayTasks = getTodayTasks();
+                const completedToday = getCompletedToday();
+                const pendingCount = todayTasks.filter(t => t.status !== 'completed-today').length;
+                const faultCount = appData.records.filter(r => r.date === today && r.status === 'fault').length;
+
+                let html = '';
+                // 统计卡片
+                html += `
+                <div class="stat-row">
+                    <div class="stat-card danger" onclick="switchTab('today')">
+                        <div class="stat-num">${pendingCount}</div>
+                        <div class="stat-label">⚠️ 待巡检</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-num">${completedToday.length}</div>
+                        <div class="stat-label">✅ 今日已完成</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-num">${faultCount}</div>
+                        <div class="stat-label">🔧 发现故障</div>
+                    </div>
+                </div>
+                <div style="font-size:12px;color:#888;margin-bottom:8px;">📅 巡检日期：<b>${today}</b>（按天巡视）</div>
+            `;
+
+                if (todayTasks.length === 0) {
+                    html += `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎉</div>
+                        <p>今日巡检任务已全部完成！</p>
+                        <p style="font-size:12px;margin-top:4px;">所有消火栓均在周期内</p>
+                    </div>`;
+                } else {
+                    html += '<div class="section-title">🔥 今日待巡检消火栓</div>';
+                    todayTasks.forEach(h => {
+                        const isOverdue = h.nextInspection < today;
+                        const cardClass = isOverdue ? 'urgent' : '';
+                        const statusClass = isOverdue ? 'overdue' : 'pending';
+                        const statusLabel = isOverdue ? '已逾期!' : '待巡检';
+                        html += `
+                        <div class="hydrant-card ${cardClass}" onclick="openInspection('${h.id}')">
+                            <div class="card-header">
+                                <div>
+                                    <span class="hydrant-name">${h.name}</span>
+                                    <span class="hydrant-id">[${h.id}]</span>
+                                </div>
+                                <span class="cycle-tag ${h.cycle===1?'daily':h.cycle===7?'weekly':'monthly'}">${h.cycleLabel}</span>
+                            </div>
+                            <div class="hydrant-location">📍 ${h.location}</div>
+                            <div class="card-footer">
+                                <span>上次巡检：${h.lastInspection}</span>
+                                <span><span class="status-dot ${statusClass}"></span>${statusLabel}</span>
+                            </div>
+                        </div>`;
+                    });
+                }
+                return html;
+            }
+
+            // ==================== 全部消火栓Tab（按周期排列） ====================
+            function renderAllHydrantsTab() {
+                let html = '<div class="section-title">📋 全部消火栓（按巡检周期排列）</div>';
+                html += '<p style="font-size:11px;color:#999;margin-bottom:12px;">前期已按周期排好，系统自动生成每日巡检任务</p>';
+
+                const cycleGroups = [
+                    { label: '🔴 每日巡检（周期：1天）', cycle: 1, cls: 'daily' },
+                    { label: '🟠 每周巡检（周期：7天）', cycle: 7, cls: 'weekly' },
+                    { label: '🟢 每月巡检（周期：30天）', cycle: 30, cls: 'monthly' },
+                ];
+
+                cycleGroups.forEach(group => {
+                    const hydrants = appData.hydrants.filter(h => h.cycle === group.cycle);
+                    if (hydrants.length === 0) return;
+                    html += `<div class="cycle-group">
+                    <div class="cycle-group-title">${group.label} — 共${hydrants.length}个</div>`;
+                    hydrants.forEach(h => {
+                        const today = getToday();
+                        const isDue = h.nextInspection <= today;
+                        const isOverdue = h.nextInspection < today;
+                        const cardClass = isOverdue ? 'urgent' : (isDue ? '' : 'done');
+                        html += `
+                        <div class="hydrant-card ${cardClass}" onclick="openInspection('${h.id}')">
+                            <div class="card-header">
+                                <div>
+                                    <span class="hydrant-name">${h.name}</span>
+                                    <span class="hydrant-id">[${h.id}]</span>
+                                </div>
+                                <span class="cycle-tag ${group.cls}">${h.cycleLabel}</span>
+                            </div>
+                            <div class="hydrant-location">📍 ${h.location}</div>
+                            <div class="card-footer">
+                                <span>上次：${h.lastInspection}</span>
+                                <span>下次：${h.nextInspection}</span>
+                                ${isOverdue ? '<span style="color:#d93025;font-weight:600;">⚠逾期</span>' : ''}
+                                ${isDue && !isOverdue ? '<span style="color:#ef6c00;">●今日待检</span>' : ''}
+                            </div>
+                        </div>`;
+                    });
+                    html += '</div>';
+                });
+                return html;
+            }
+
+            // ==================== 历史记录Tab ====================
+            function renderHistoryTab() {
+                const records = getAllRecords();
+                let html = '<div class="section-title">📝 巡检历史记录</div>';
+                if (records.length === 0) {
+                    html += '<div class="empty-state"><div class="empty-icon">📭</div><p>暂无巡检记录</p></div>';
+                } else {
+                    records.forEach(r => {
+                        const h = getHydrantById(r.hydrantId);
+                        const hydrantName = h ? h.name : r.hydrantId;
+                        const hydrantLocation = h ? h.location : '';
+                        const isFault = r.status === 'fault';
+                        html += `
+                        <div class="record-card ${isFault?'fault-record':''}">
+                            <div class="record-header">
+                                <span>📅 ${r.date}</span>
+                                <span>👤 ${r.inspector}</span>
+                                ${isFault ? '<span class="tag-fault">⚠ 故障</span>' : '<span class="tag-ok">✅ 正常</span>'}
+                            </div>
+                            <div class="record-body">${hydrantName} [${r.hydrantId}]</div>
+                            <div style="font-size:11px;color:#999;">📍 ${hydrantLocation}</div>
+                            ${isFault && r.faultDesc ? `<div style="font-size:12px;color:#c62828;margin-top:4px;">🔧 故障描述：${r.faultDesc}</div>` : ''}
+                            ${r.photos && r.photos.length > 0 ? `
+                            <div class="record-photos">
+                                ${r.photos.map(p => `<img src="${p}" alt="巡检照片" onclick="previewPhoto('${p}')">`).join('')}
+                            </div>` : ''}
+                            ${r.faultPhotos && r.faultPhotos.length > 0 ? `
+                            <div style="font-size:10px;color:#d93025;margin-top:4px;">📸 故障照片：</div>
+                            <div class="record-photos">
+                                ${r.faultPhotos.map(p => `<img src="${p}" alt="故障照片" onclick="previewPhoto('${p}')">`).join('')}
+                            </div>` : ''}
+                        </div>`;
+                    });
+                }
+                return html;
+            }
+
+            // ==================== 我的Tab ====================
+            function renderProfileTab() {
+                const totalInspections = appData.records.filter(r => r.inspector === currentUser.name).length;
+                const faultFound = appData.records.filter(r => r.inspector === currentUser.name && r.status === 'fault')
+                    .length;
+                return `
+                <div class="profile-card">
+                    <div class="profile-avatar">${currentUser.name.charAt(0)}</div>
+                    <div class="profile-name">${currentUser.name}</div>
+                    <div class="profile-role">消火栓巡检员</div>
+                    <div style="display:flex;gap:16px;justify-content:center;margin-top:14px;">
+                        <div style="text-align:center;"><div style="font-size:22px;font-weight:700;color:#333;">${totalInspections}</div><div style="font-size:10px;color:#999;">总巡检次数</div></div>
+                        <div style="text-align:center;"><div style="font-size:22px;font-weight:700;color:#d93025;">${faultFound}</div><div style="font-size:10px;color:#999;">发现故障</div></div>
+                    </div>
+                </div>
+                <div class="menu-item" onclick="switchTab('today')">
+                    <span class="menu-icon">📋</span> 今日巡检任务
+                </div>
+                <div class="menu-item" onclick="switchTab('all')">
+                    <span class="menu-icon">🧯</span> 全部消火栓管理
+                </div>
+                <div class="menu-item" onclick="switchTab('history')">
+                    <span class="menu-icon">📝</span> 巡检历史记录
+                </div>
+                <div class="menu-item logout" onclick="doLogout()">
+                    <span class="menu-icon">🚪</span> 退出登录
+                </div>
+                <p style="text-align:center;font-size:10px;color:#ccc;margin-top:16px;">消火栓巡检系统 v1.0</p>
+            `;
+            }
+
+            window.doLogout = function() {
+                if (confirm('确定要退出登录吗？')) {
+                    currentUser = null;
+                    currentTab = 'today';
+                    tempPhotos = [];
+                    tempFaultPhotos = [];
+                    inspectingHydrantId = null;
+                    hasFault = false;
+                    closeModal();
+                    render();
+                    showToast('已退出登录');
+                }
+            };
+
+            // ==================== 巡检弹窗 ====================
+            window.openInspection = function(hydrantId) {
+                inspectingHydrantId = hydrantId;
+                tempPhotos = [];
+                tempFaultPhotos = [];
+                hasFault = false;
+                const h = getHydrantById(hydrantId);
+                if (!h) return;
+
+                const modalHTML = `
+                <div class="modal-overlay" id="inspectionModal" onclick="closeModalOutside(event)">
+                    <div class="modal-sheet" onclick="event.stopPropagation()">
+                        <div class="modal-handle"></div>
+                        <h3>🔍 巡检：${h.name}</h3>
+                        <p class="modal-subtitle">编号：${h.id} | 位置：${h.location} | 周期：${h.cycleLabel}</p>
+                        <div style="font-size:12px;color:#888;margin-bottom:8px;">
+                            上次巡检：${h.lastInspection} → 下次应检：${h.nextInspection}
+                        </div>
+
+                        <div class="photo-label">📸 巡检现场照片 <span style="color:#999;font-weight:400;">（点击添加，支持拍照）</span></div>
+                        <div class="photo-area" id="inspectionPhotos">
+                            <div class="photo-box" onclick="triggerCamera('inspection')">
+                                <span>+</span>
+                            </div>
+                        </div>
+
+                        <div class="fault-toggle" onclick="toggleFault()">
+                            <input type="checkbox" id="faultCheckbox" ${hasFault?'checked':''}>
+                            <span>⚠️ 发现故障，需要记录</span>
+                        </div>
+
+                        <div id="faultDetailArea" style="display:${hasFault?'block':'none'};">
+                            <div class="fault-detail">
+                                <div class="photo-label">📸 故障部位照片 <span style="color:#999;font-weight:400;">（点击添加）</span></div>
+                                <div class="photo-area" id="faultPhotos">
+                                    <div class="photo-box" onclick="triggerCamera('fault')">
+                                        <span>+</span>
+                                    </div>
+                                </div>
+                                <textarea id="faultDesc" placeholder="请详细描述故障情况..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="btn-row">
+                            <button class="btn btn-outline" onclick="closeModal()">取消</button>
+                            <button class="btn btn-primary" onclick="submitInspection()">✅ 提交巡检</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+                // 移除旧弹窗
+                const oldModal = document.getElementById('inspectionModal');
+                if (oldModal) oldModal.remove();
+
+                // 插入新弹窗
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = modalHTML;
+                const modalEl = tempDiv.firstElementChild;
+                document.body.appendChild(modalEl);
+
+                // 更新照片显示
+                updatePhotoDisplay();
+            };
+
+            function closeModal() {
+                const modal = document.getElementById('inspectionModal');
+                if (modal) {
+                    modal.style.opacity = '0';
+                    modal.style.transition = 'opacity 0.2s';
+                    setTimeout(() => modal.remove(), 200);
+                }
+                inspectingHydrantId = null;
+                tempPhotos = [];
+                tempFaultPhotos = [];
+                hasFault = false;
+            }
+            window.closeModal = closeModal;
+
+            window.closeModalOutside = function(event) {
+                if (event.target.id === 'inspectionModal') {
+                    closeModal();
+                }
+            };
+
+            window.toggleFault = function() {
+                hasFault = !hasFault;
+                const checkbox = document.getElementById('faultCheckbox');
+                const faultArea = document.getElementById('faultDetailArea');
+                if (checkbox) checkbox.checked = hasFault;
+                if (faultArea) faultArea.style.display = hasFault ? 'block' : 'none';
+            };
+
+            window.triggerCamera = function(target) {
+                currentPhotoTarget = target;
+                const input = document.getElementById('hiddenCameraInput');
+                input.value = '';
+                input.click();
+            };
+
+            // 处理文件选择
+            document.getElementById('hiddenCameraInput').addEventListener('change', function(e) {
+                const files = Array.from(e.target.files);
+                if (files.length === 0) return;
+
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        const base64 = ev.target.result;
+                        if (currentPhotoTarget === 'fault') {
+                            tempFaultPhotos.push(base64);
+                        } else {
+                            tempPhotos.push(base64);
+                        }
+                        updatePhotoDisplay();
+                    };
+                    reader.readAsDataURL(file);
+                });
+                this.value = '';
+            });
+
+            function updatePhotoDisplay() {
+                // 更新巡检照片
+                const inspContainer = document.getElementById('inspectionPhotos');
+                if (inspContainer) {
+                    let html = '';
+                    tempPhotos.forEach((photo, index) => {
+                        html += `
+                        <div class="photo-box has-photo">
+                            <img src="${photo}" alt="巡检照片${index+1}">
+                            <span class="delete-photo" onclick="deletePhoto('inspection',${index})">✕</span>
+                        </div>`;
+                    });
+                    html += `
+                    <div class="photo-box" onclick="triggerCamera('inspection')">
+                        <span>+</span>
+                    </div>`;
+                    inspContainer.innerHTML = html;
+                }
+
+                // 更新故障照片
+                const faultContainer = document.getElementById('faultPhotos');
+                if (faultContainer) {
+                    let html = '';
+                    tempFaultPhotos.forEach((photo, index) => {
+                        html += `
+                        <div class="photo-box has-photo">
+                            <img src="${photo}" alt="故障照片${index+1}">
+                            <span class="delete-photo" onclick="deletePhoto('fault',${index})">✕</span>
+                        </div>`;
+                    });
+                    html += `
+                    <div class="photo-box" onclick="triggerCamera('fault')">
+                        <span>+</span>
+                    </div>`;
+                    faultContainer.innerHTML = html;
+                }
+            }
+
+            window.deletePhoto = function(target, index) {
+                if (target === 'fault') {
+                    tempFaultPhotos.splice(index, 1);
+                } else {
+                    tempPhotos.splice(index, 1);
+                }
+                updatePhotoDisplay();
+            };
+
+            window.previewPhoto = function(src) {
+                const overlay = document.createElement('div');
+                overlay.style.cssText =
+                    'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:300;display:flex;align-items:center;justify-content:center;cursor:pointer;';
+                overlay.innerHTML =
+                    `<img src="${src}" style="max-width:95%;max-height:90%;border-radius:8px;object-fit:contain;">`;
+                overlay.addEventListener('click', () => overlay.remove());
+                document.body.appendChild(overlay);
+            };
+
+            // ==================== 提交巡检 ====================
+            window.submitInspection = function() {
+                if (!inspectingHydrantId) return;
+
+                const h = getHydrantById(inspectingHydrantId);
+                if (!h) return;
+
+                const today = getToday();
+                const faultDescEl = document.getElementById('faultDesc');
+                const faultDesc = hasFault && faultDescEl ? faultDescEl.value.trim() : '';
+
+                if (hasFault && !faultDesc && tempFaultPhotos.length === 0) {
+                    showToast('请填写故障描述或拍摄故障照片');
+                    return;
+                }
+
+                // 创建巡检记录
+                const record = {
+                    id: 'R' + Date.now(),
+                    hydrantId: h.id,
+                    inspector: currentUser.name,
+                    date: today,
+                    status: hasFault ? 'fault' : 'normal',
+                    photos: [...tempPhotos],
+                    faultDesc: hasFault ? faultDesc : '',
+                    faultPhotos: hasFault ? [...tempFaultPhotos] : [],
+                };
+
+                appData.records.push(record);
+
+                // 更新消火栓状态
+                h.lastInspection = today;
+                h.nextInspection = addDays(today, h.cycle);
+                h.status = 'completed-today';
+
+                // 保存数据
+                saveData(appData);
+
+                // 关闭弹窗
+                closeModal();
+
+                // 刷新当前页面
+                renderMain();
+                const content = document.getElementById('pageContent');
+                if (content) content.scrollTop = 0;
+
+                const statusLabel = hasFault ? '⚠ 故障已记录' : '✅ 巡检正常';
+                showToast(`${statusLabel}\n${h.name} 巡检完成！`);
+            };
+
+            // ==================== 初始化 ====================
+            function init() {
+                // 检查今天是否有逾期未检的消火栓，更新状态
+                const today = getToday();
+                appData.hydrants.forEach(h => {
+                    if (h.nextInspection < today && h.status !== 'completed-today') {
+                        h.status = 'overdue';
+                    }
+                    // 如果今天已经巡检过（在记录中有今天的记录），标记为completed-today
+                    const todayRecord = appData.records.find(r => r.hydrantId === h.id && r.date ===
+                        today);
+                    if (todayRecord) {
+                        h.status = 'completed-today';
+                        h.lastInspection = today;
+                        h.nextInspection = addDays(today, h.cycle);
+                    }
+                });
+                saveData(appData);
+                render();
+            }
+
+            // 暴露函数到全局
+            window.doLogin = window.doLogin;
+            window.doLogout = window.doLogout;
+            window.switchTab = window.switchTab;
+            window.openInspection = window.openInspection;
+            window.closeModal = window.closeModal;
+            window.closeModalOutside = window.closeModalOutside;
+            window.toggleFault = window.toggleFault;
+            window.triggerCamera = window.triggerCamera;
+            window.deletePhoto = window.deletePhoto;
+            window.submitInspection = window.submitInspection;
+            window.previewPhoto = window.previewPhoto;
+
+            init();
+
+            console.log('🧯 消火栓巡检系统已就绪');
+            console.log('📅 模拟日期：' + getToday());
+            console.log('📋 今日待巡检：' + getTodayTasks().length + ' 个');
+            console.log('💡 提示：点击今日任务中的消火栓即可开始巡检');
+            console.log('📸 支持摄像头拍照和相册选择');
+            console.log('🔧 巡检时可标记故障并拍照记录');
+            console.log('📱 数据存储在浏览器本地存储中');
+        })();
+    </script>
+</body>
+</html>
